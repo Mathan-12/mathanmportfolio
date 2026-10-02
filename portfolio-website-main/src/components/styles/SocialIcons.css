@@ -1,0 +1,123 @@
+.icons-section {
+  position: fixed;
+  max-width: var(--cMaxWidth);
+  width: var(--cWidth);
+  bottom: 0;
+  z-index: 99;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.social-icons {
+  position: absolute;
+  left: -20px;
+  bottom: 20px;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 999;
+  padding: 10px;
+}
+.social-icons span {
+  width: 50px;
+  height: 50px;
+  position: relative;
+  display: flex;
+}
+.social-icons a {
+  --siLeft: 50%;
+  --siTop: 50%;
+  position: absolute;
+  left: var(--siLeft, 50%);
+  top: var(--siTop, 50%);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+  will-change: left, top, transform, color, text-shadow;
+  transition: transform 0.28s ease, color 0.28s ease, text-shadow 0.28s ease, filter 0.28s ease;
+  z-index: 1;
+}
+.social-icons a:hover {
+  color: #ffffff;
+  transform: translate(-50%, -50%) scale(1.1);
+  text-shadow: 0 0 18px rgba(96, 212, 255, 0.9), 0 0 28px rgba(133, 95, 255, 0.55);
+  filter: brightness(1.08);
+}
+.social-icons a[href*="github.com"]:hover {
+  color: #dff7ff;
+  text-shadow: 0 0 18px rgba(117, 223, 255, 0.9), 0 0 26px rgba(147, 232, 255, 0.65);
+}
+.social-icons a[href*="linkedin.com"]:hover {
+  color: #7cc7ff;
+  text-shadow: 0 0 18px rgba(83, 160, 255, 0.9), 0 0 26px rgba(80, 120, 255, 0.75);
+}
+.social-icons a[href*="instagram.com"]:hover {
+  color: #ff9ae3;
+  text-shadow: 0 0 18px rgba(255, 112, 220, 0.9), 0 0 26px rgba(176, 110, 255, 0.8);
+}
+.resume-button {
+  position: absolute;
+  z-index: 99;
+  display: flex;
+  gap: 5px;
+  right: 0;
+  width: auto;
+  text-wrap: nowrap;
+  letter-spacing: 4px;
+  font-size: 15px;
+  line-height: 15px;
+  font-weight: 600;
+  color: #5e5e5e;
+  cursor: pointer;
+  transition: 0.5s;
+  transform-origin: left bottom;
+  transform: translateX(100%) rotateZ(-90deg);
+}
+.resume-button {
+  bottom: 40px;
+}
+.resume-button:hover {
+  color: #fff;
+}
+div.resume-button span {
+  color: #fff;
+  font-size: 17px;
+  margin-top: -1px;
+  display: flex;
+  align-items: center;
+}
+.check-line {
+  position: fixed;
+  top: 655px;
+  left: 0;
+  height: 1px;
+  background-color: #ffffff;
+  width: 100%;
+  z-index: 99999;
+}
+@media only screen and (min-width: 900px) {
+  .social-icons {
+    display: flex;
+    gap: 20px;
+  }
+  .social-icons a {
+    font-size: 28px;
+  }
+}
+@media only screen and (min-width: 768px) {
+  .resume-button {
+    transform: none;
+    font-size: 20px;
+    line-height: 20px;
+  }
+  .resume-button {
+    bottom: 38px;
+  }
+  div.resume-button span {
+    font-size: 23px;
+    margin-top: -1.5px;
+  }
+}
