@@ -251,6 +251,14 @@
   line-height: 1.4;
 }
 
+.project-inquiry-status-success {
+  color: #7de6bd;
+}
+
+.project-inquiry-status-error {
+  color: #ff9a9a;
+}
+
 /* =========================================
    TABLET
 ========================================= */

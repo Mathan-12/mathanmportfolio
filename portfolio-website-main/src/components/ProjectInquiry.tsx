@@ -11,6 +11,12 @@ interface InquiryDraft {
 }
 
 const draftKey = "mathan-project-inquiry-draft";
+const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+
+type SubmissionStatus = {
+  type: "idle" | "sending" | "success" | "error";
+  message: string;
+};
 
 const emptyDraft: InquiryDraft = {
   name: "",
@@ -23,7 +29,10 @@ const emptyDraft: InquiryDraft = {
 
 const ProjectInquiry = () => {
   const [draft, setDraft] = useState<InquiryDraft>(emptyDraft);
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<SubmissionStatus>({
+    type: "idle",
+    message: "Draft auto-saves on this device.",
+  });
 
   useEffect(() => {
     const savedDraft = window.localStorage.getItem(draftKey);
@@ -56,20 +65,74 @@ const ProjectInquiry = () => {
       JSON.stringify(nextDraft)
     );
 
-    setSubmitted(false);
+    setStatus({
+      type: "idle",
+      message: "Draft auto-saves on this device.",
+    });
   };
 
-  const handleSubmit = (
+  const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
 
-    window.localStorage.setItem(
-      draftKey,
-      JSON.stringify(draft)
-    );
+    if (!accessKey) {
+      setStatus({
+        type: "error",
+        message: "Form is not configured. Please try again later.",
+      });
+      return;
+    }
 
-    setSubmitted(true);
+    setStatus({ type: "sending", message: "Sending your message..." });
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `Portfolio project inquiry from ${draft.name}`,
+          ...draft,
+        }),
+      });
+
+      const result: unknown = await response.json();
+      const success =
+        typeof result === "object" &&
+        result !== null &&
+        "success" in result &&
+        result.success === true;
+
+      if (!response.ok || !success) {
+        const message =
+          typeof result === "object" &&
+          result !== null &&
+          "message" in result &&
+          typeof result.message === "string"
+            ? result.message
+            : "Your message could not be sent. Please try again.";
+        throw new Error(message);
+      }
+
+      window.localStorage.removeItem(draftKey);
+      setDraft(emptyDraft);
+      setStatus({
+        type: "success",
+        message: "Message sent successfully. Thank you for reaching out!",
+      });
+    } catch (error) {
+      setStatus({
+        type: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Your message could not be sent. Please try again.",
+      });
+    }
   };
 
   return (
@@ -257,18 +320,16 @@ const ProjectInquiry = () => {
           </label>
 
           {/* Submit */}
-          <button type="submit">
-            Send Message
+          <button type="submit" disabled={status.type === "sending"}>
+            {status.type === "sending" ? "Sending..." : "Send Message"}
           </button>
 
           {/* Status */}
           <p
-            className="project-inquiry-status"
+            className={`project-inquiry-status project-inquiry-status-${status.type}`}
             role="status"
           >
-            {submitted
-              ? "Draft saved. Your message has not been sent."
-              : "Draft auto-saves on this device."}
+            {status.message}
           </p>
 
         </form>

@@ -8,7 +8,7 @@ export const config = {
     social: {
         github: "red1-for-hek",
         email: "mathannscet2022@gmail.com",
-        location: "Theni"
+        location: "Bangalore"
     },
     about: {
         title: "About Me",
@@ -32,8 +32,8 @@ export const config = {
         {
             position: "MERN Stack Development",
             company: "Hazzino Technologies Private Limited",
-            period: "11.03.2026 to 11.04.2026",
-            displayPeriod: "MAR 2026 – APR 2026",
+            period: "11.03.2026 to 11.05.2026",
+            displayPeriod: "MAR 2026 – MAY 2026",
             location: "Theni",
             description: "Internship certificate for MERN Stack Development.",
             role: "Worked on project tasks using MongoDB, Express.js, React, and Node.js with strong learning and delivery focus."
@@ -50,8 +50,8 @@ export const config = {
         {
             position: "Web Development",
             company: "Astroweb Solutions",
-            period: "25.06.2025 to 25.07.2025",
-            displayPeriod: "JUN 2025 – JUL 2025",
+            period: "25.06.2025 to 25.08.2025",
+            displayPeriod: "JUN 2025 – AUG 2025",
             location: "Theni",
             description: "Certificate of Completion - Web Developer in PHP & MySQL Internship.",
             role: "Worked on dynamic web development projects using PHP and MySQL with a focus on database-driven solutions."
