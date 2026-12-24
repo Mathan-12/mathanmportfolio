@@ -8,7 +8,7 @@
   height: 100vh;
   width: var(--cWidth);
   max-width: 1920px;
-  margin: auto;
+  margin: clamp(72px, 10vh, 120px) auto clamp(72px, 10vh, 120px);
   z-index: 9;
 }
 
@@ -336,8 +336,8 @@
 @media only screen and (max-width: 1024px) {
   .whatIDO {
     height: auto;
-    padding: 50px 0px;
-    padding-bottom: 50px;
+    margin: 48px auto 72px;
+    padding: 48px 0 72px;
   }
 
   .what-box-in {

@@ -2,60 +2,142 @@ import * as THREE from "three";
 import gsap from "gsap";
 
 export function setAssistantTimeline() {
-  const tl1 = gsap.timeline({
-    scrollTrigger: {
-      trigger: ".landing-section",
-      start: "top top",
-      end: "bottom top",
-      scrub: true,
-      invalidateOnRefresh: true,
-    },
-  });
-  const tl2 = gsap.timeline({
-    scrollTrigger: {
-      trigger: ".about-section",
-      start: "center 55%",
-      end: "bottom top",
-      scrub: true,
-      invalidateOnRefresh: true,
-    },
-  });
-  const tl3 = gsap.timeline({
-    scrollTrigger: {
-      trigger: ".whatIDO",
-      start: "top top",
-      end: "bottom top",
-      scrub: true,
-      invalidateOnRefresh: true,
-    },
-  });
+  return gsap.context(() => {
+    const tl1 = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".landing-section",
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    });
+    const aboutTimeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".about-section",
+        start: "top 80%",
+        end: "top 55%",
+        scrub: 0.35,
+        invalidateOnRefresh: true,
+      },
+    });
+    const tl2 = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".about-section",
+        start: "center 55%",
+        end: "bottom top",
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    });
 
-  if (window.innerWidth > 1024) {
-    tl1
-      .fromTo(".character-model", { x: 0 }, { x: "-25%", duration: 1 }, 0)
-      .to(".landing-container", { opacity: 0, duration: 0.4 }, 0)
-      .to(".landing-container", { y: "40%", duration: 0.8 }, 0)
-      .fromTo(".about-me", { y: "-50%" }, { y: "0%" }, 0);
+    if (window.innerWidth > 1024) {
+      const getNameBounds = () =>
+        document.querySelector(".landing-intro h1")?.getBoundingClientRect();
+      const getBallBounds = () =>
+        document.querySelector(".assistant-visual")?.getBoundingClientRect();
+      const getPathCenter = () => {
+        const bounds = document
+          .querySelector(".character-model")
+          ?.getBoundingClientRect();
+        return bounds
+          ? {
+              x: bounds.left + bounds.width / 2,
+              y: bounds.top + bounds.height / 2,
+            }
+          : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      };
+      const nameCenterX = () => {
+        const bounds = getNameBounds();
+        const center = getPathCenter();
+        return bounds
+          ? bounds.left + bounds.width / 2 - center.x
+          : 0;
+      };
+      const nameBottomOffset = () => {
+        const bounds = getNameBounds();
+        const ball = getBallBounds();
+        const center = getPathCenter();
+        return bounds && ball
+          ? bounds.bottom +
+              window.scrollY +
+              ball.height / 2 +
+              12 -
+              center.y
+          : 0;
+      };
+      const whatSectionStopOffset = () => {
+        const ball = getBallBounds();
+        if (!ball) return 0;
 
-    tl2
-      .to(".about-section", { y: "30%", duration: 6 }, 0)
-      .to(".about-section", { opacity: 0, delay: 3, duration: 2 }, 0)
-      .fromTo(
-        ".character-model",
-        { pointerEvents: "inherit" },
-        { pointerEvents: "none", x: "-12%", delay: 2, duration: 5 },
-        0
+        const center = getPathCenter();
+        const nameBottom = nameBottomOffset() + center.y;
+        const stopY = Math.max(nameBottom, window.innerHeight * 0.7);
+        return stopY - center.y;
+      };
+      const pathTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".landing-section",
+          start: "top top",
+          endTrigger: ".whatIDO",
+          end: "top top",
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      pathTimeline
+        .to(
+          ".assistant-visual-path",
+          {
+            x: nameCenterX,
+            y: nameBottomOffset,
+            duration: 0.22,
+            ease: "power2.inOut",
+          },
+          0
+        )
+        .to(
+          ".assistant-visual-path",
+          {
+            y: whatSectionStopOffset,
+            duration: 0.78,
+            ease: "none",
+          },
+          0.22
+        );
+
+      gsap.fromTo(
+        ".assistant-visual",
+        { autoAlpha: 1 },
+        {
+          autoAlpha: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".whatIDO",
+            start: "bottom 70%",
+            end: "bottom top",
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        }
       );
 
-    tl3
-      .fromTo(
-        ".character-model",
-        { y: "0%" },
-        { y: "-100%", duration: 4, ease: "none", delay: 1 },
+      tl1.to(".landing-container", { opacity: 0, duration: 0.4 }, 0);
+      aboutTimeline.fromTo(
+        ".about-me",
+        { opacity: 0 },
+        { opacity: 1, duration: 1, ease: "none" },
         0
-      )
-      .fromTo(".whatIDO", { y: 0 }, { y: "15%", duration: 2 }, 0);
-  }
+      );
+      tl2.fromTo(
+        ".character-model",
+        { pointerEvents: "inherit" },
+        { pointerEvents: "none", delay: 2, duration: 5 },
+        0
+      );
+    }
+  });
 }
 
 export function setCharTimeline(
@@ -123,10 +205,7 @@ export function setCharTimeline(
       tl1
         .fromTo(character.rotation, { y: 0 }, { y: 0.7, duration: 1 }, 0)
         .to(camera.position, { z: 22 }, 0)
-        .fromTo(".character-model", { x: 0 }, { x: "-25%", duration: 1 }, 0)
-        .to(".landing-container", { opacity: 0, duration: 0.4 }, 0)
-        .to(".landing-container", { y: "40%", duration: 0.8 }, 0)
-        .fromTo(".about-me", { y: "-50%" }, { y: "0%" }, 0);
+        .to(".landing-container", { opacity: 0, duration: 0.4 }, 0);
 
       tl2
         .to(
@@ -134,12 +213,10 @@ export function setCharTimeline(
           { z: 75, y: 8.4, duration: 6, delay: 2, ease: "power3.inOut" },
           0
         )
-        .to(".about-section", { y: "30%", duration: 6 }, 0)
-        .to(".about-section", { opacity: 0, delay: 3, duration: 2 }, 0)
         .fromTo(
           ".character-model",
           { pointerEvents: "inherit" },
-          { pointerEvents: "none", x: "-12%", delay: 2, duration: 5 },
+          { pointerEvents: "none", delay: 2, duration: 5 },
           0
         )
         .to(character.rotation, { y: 0.92, x: 0.12, delay: 3, duration: 3 }, 0)
@@ -166,13 +243,6 @@ export function setCharTimeline(
         );
 
       tl3
-        .fromTo(
-          ".character-model",
-          { y: "0%" },
-          { y: "-100%", duration: 4, ease: "none", delay: 1 },
-          0
-        )
-        .fromTo(".whatIDO", { y: 0 }, { y: "15%", duration: 2 }, 0)
         .to(character.rotation, { x: -0.04, duration: 2, delay: 1 }, 0);
     }
   } else {
@@ -190,59 +260,44 @@ export function setCharTimeline(
 }
 
 export function setAllTimeline() {
-  const careerTimeline = gsap.timeline({
-    scrollTrigger: {
-      trigger: ".career-section",
-      start: "top 50%",
-      end: "bottom 30%",
-      scrub: 1.5,
-      invalidateOnRefresh: true,
-    },
-  });
-  careerTimeline
-    .fromTo(
-      ".career-timeline",
-      { maxHeight: "0%" },
-      { maxHeight: "100%", duration: 1, ease: "none" },
-      0
-    )
-
-    .fromTo(
-      ".career-timeline",
-      { opacity: 0 },
-      { opacity: 1, duration: 0.2 },
-      0
-    )
-    .fromTo(
-      ".career-info-box",
-      { opacity: 0 },
-      { opacity: 1, stagger: 0.1, duration: 0.5 },
-      0
-    )
-    .fromTo(
-      ".career-dot",
-      { animationIterationCount: "infinite" },
-      {
-        animationIterationCount: "1",
-        delay: 0.3,
-        duration: 0.1,
+  return gsap.context(() => {
+    const careerTimeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".career-section",
+        start: "top 50%",
+        end: "bottom 30%",
+        scrub: 1.5,
+        invalidateOnRefresh: true,
       },
-      0
-    );
-
-  if (window.innerWidth > 1024) {
-    careerTimeline.fromTo(
-      ".career-section",
-      { y: 0 },
-      { y: "20%", duration: 0.5, delay: 0.2 },
-      0
-    );
-  } else {
-    careerTimeline.fromTo(
-      ".career-section",
-      { y: 0 },
-      { y: 0, duration: 0.5, delay: 0.2 },
-      0
-    );
-  }
+    });
+    careerTimeline
+      .fromTo(
+        ".career-timeline",
+        { maxHeight: "0%" },
+        { maxHeight: "100%", duration: 1, ease: "none" },
+        0
+      )
+      .fromTo(
+        ".career-timeline",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.2 },
+        0
+      )
+      .fromTo(
+        ".career-info-box",
+        { opacity: 0 },
+        { opacity: 1, stagger: 0.1, duration: 0.5 },
+        0
+      )
+      .fromTo(
+        ".career-dot",
+        { animationIterationCount: "infinite" },
+        {
+          animationIterationCount: "1",
+          delay: 0.3,
+          duration: 0.1,
+        },
+        0
+      );
+  });
 }

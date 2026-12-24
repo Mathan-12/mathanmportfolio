@@ -8,7 +8,8 @@
   opacity: 1;
   height: auto;
   width: var(--cWidth);
-  margin: auto;
+  margin: clamp(48px, 8vh, 96px) auto clamp(72px, 10vh, 120px);
+  clear: both;
 }
 .about-me {
   padding: 40px 0px;
@@ -225,12 +226,17 @@
     justify-content: right;
     max-width: 1920px;
     height: var(--vh);
-    padding: 0px;
+    min-height: var(--vh);
+    margin: 0 auto clamp(72px, 10vh, 120px);
+    padding: 0;
     opacity: 1;
   }
   .about-me {
-    padding: 0px;
-    width: 50%;
+    --assistant-clearance: clamp(82px, 8vw, 115px);
+    box-sizing: border-box;
+    margin-left: var(--assistant-clearance);
+    padding: 0;
+    width: calc(50% - var(--assistant-clearance));
   }
   .about-me p {
     font-size: 1.9vw;

@@ -101,7 +101,11 @@ const Navbar = () => {
             </a>
           </li>
           <li>
-            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
+            <a
+              href="/mathan-software-developer.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Resume
             </a>
           </li>
